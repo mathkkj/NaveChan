@@ -10,6 +10,8 @@ Desenvolvido com **HTML, CSS, JavaScript e Supabase**. É um projeto independent
 
 **Acesse:** https://navechan.netlify.app/
 
+**Manutenção:** [robô keep-alive do Supabase](KEEP-ALIVE.md) — ping diário via GitHub Actions para o projeto não ser pausado por inatividade (sem inserir mensagens).
+
 ---
 
 ### 🇺🇸 English

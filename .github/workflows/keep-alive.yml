@@ -1,0 +1,45 @@
+name: Keep Supabase awake
+
+# Robo que pinga o Supabase todos os dias para o projeto nao ser
+# pausado por inatividade (o plano free pausa apos 7 dias sem uso).
+# Ele so faz um SELECT (ver scripts/keep-alive.mjs): nao insere
+# nenhuma mensagem, entao nada aparece no site.
+
+on:
+  schedule:
+    # Todo dia as 12:23 UTC (09:23 no horario de Brasilia).
+    # Minuto/hora fora do topo da hora porque o GitHub atrasa ou
+    # descarta agendamentos em horarios de pico.
+    # Diario = margem de sobra mesmo se alguns dias forem pulados.
+    - cron: "23 12 * * *"
+  # Permite testar na mao em Actions > Keep Supabase awake > Run workflow
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive-supabase
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ping no Supabase (sem inserir mensagens)
+        env:
+          # Opcionais: se voce cadastrar esses secrets no GitHub eles
+          # sao usados; se estiverem vazios, o script usa os valores
+          # publicos padrao (os mesmos que ja estao no script.js).
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/keep-alive.mjs
